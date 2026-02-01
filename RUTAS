@@ -1,0 +1,69 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+class Ruta {
+public:
+    int id;
+    string origen, destino;
+    double duracionHoras;
+    double cargaKg;
+
+    Ruta(int i, string o, string d, double h, double c)
+        : id(i), origen(o), destino(d), duracionHoras(h), cargaKg(c) {}
+};
+
+class Vehiculo {
+public:
+    int id;
+    string matricula;
+    double capacidadKg;
+    double horasMax;
+    double horasAsignadas;
+
+    Vehiculo(int i, string m, double c, double h)
+        : id(i), matricula(m), capacidadKg(c), horasMax(h), horasAsignadas(0) {}
+
+    bool puedeAsignar(const Ruta& r) {
+        return r.cargaKg <= capacidadKg &&
+               horasAsignadas + r.duracionHoras <= horasMax;
+    }
+
+    void asignarRuta(const Ruta& r) {
+        horasAsignadas += r.duracionHoras;
+    }
+};
+
+int main() {
+    vector<Vehiculo> vehiculos = {
+        Vehiculo(1, "1234ABC", 8000, 8),
+        Vehiculo(2, "5678DEF", 12000, 9)
+    };
+
+    vector<Ruta> rutas = {
+        Ruta(1, "Madrid", "Toledo", 3, 5000),
+        Ruta(2, "Madrid", "Valencia", 6, 7000)
+    };
+
+    for (const auto& ruta : rutas) {
+        bool asignada = false;
+        for (auto& vehiculo : vehiculos) {
+            if (vehiculo.puedeAsignar(ruta)) {
+                vehiculo.asignarRuta(ruta);
+                cout << "Ruta " << ruta.id
+                     << " asignada al vehiculo "
+                     << vehiculo.matricula << endl;
+                asignada = true;
+                break;
+            }
+        }
+        if (!asignada) {
+            cout << "ERROR: No se pudo asignar la ruta "
+                 << ruta.id << endl;
+        }
+    }
+
+    return 0;
+}
